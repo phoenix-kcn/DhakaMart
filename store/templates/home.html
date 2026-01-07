@@ -1,0 +1,142 @@
+{% extends 'base.html' %}
+
+{% block title %}Home - DhakaMart{% endblock %}
+
+{% block extra_head %} 
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <style>
+        /* The base state of the button */
+        .add-to-cart-btn {
+            background-color: #ff6819;
+            border: none;
+            transition: background-color 0.2s ease; /* Makes the color change smooth */
+        }
+
+        /* Hover state: makes the color lighter */
+        .add-to-cart-btn:hover {
+            background-color: #ff8547; /* A lighter shade of orange */
+            color: white; /* Ensures text stays white */
+        }
+
+        /* Active state: when the button is being clicked/pressed */
+        .add-to-cart-btn:active {
+            background-color: #d65614; /* A darker shade of orange */
+            transform: scale(0.98);    /* Optional: slightly shrinks the button for a "pressed" feel */
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+
+        <!-- Header-->
+        <header class="bg-dark py-5">
+            <div class="container px-4 px-lg-5 my-5">
+                <div class="text-center text-white">
+                    <h1 class="display-4 fw-bolder">Shop in style</h1>
+                    <p class="lead fw-normal text-white-50 mb-0">With this shop hompeage template</p>
+                </div>
+            </div>
+        </header>   
+
+
+        <!-- Section-->
+        <section class="py-5">
+            <div class="container px-4 px-lg-5 mt-5">
+                <div class="row gx-4 gx-lg-5 row-cols-2 row-cols-md-3 row-cols-xl-4 justify-content-center">
+
+                    {% for product in products %}
+
+                    <div class="col mb-5">
+                        <div class="card h-100">
+
+                            <!-- Sale badge-->
+                            {% if product.on_sale %}
+                                <div class="badge bg-white text-dark position-absolute" style="top: 0.5rem; right: 0.5rem">Sale</div>
+                            {% endif %}
+
+                            <!-- Product image-->
+                            <img class="card-img-top" src="{{ product.image.url }}" alt="..." />
+                            <!-- Product details-->
+                            <div class="card-body p-4">
+                                <div class="text-center">
+                                    <!-- Product name-->
+                                    <h5 class="fw-bolder">{{ product.name }}</h5>
+                                    <!-- Product price-->
+
+                                    {% if product.on_sale %}
+                                        <div class="d-flex justify-content-center small text-warning mb-2">
+                                            <div class="bi-star-fill"></div>
+                                            <div class="bi-star-fill"></div>
+                                            <div class="bi-star-fill"></div>
+                                            <div class="bi-star-fill"></div>
+                                            <div class="bi-star-fill"></div>
+                                        </div>
+                                        <br>
+                                        <del>${{ product.price }}</del>
+                                        <br>
+                                        <strong>${{ product.sale_price }}</strong>
+                                    {% else %}
+
+                                     ${{ product.price }} <br>
+
+                                    {% endif %}
+
+                                    <p class="text-black-100">
+                                     {{ product.description | truncatewords:10 }}...
+                                     </p>
+                                     <p>
+                                       Category: <b>{{ product.category.name }}</b>
+                                     </p>
+                                </div>
+                            </div>
+                            <!-- Product actions-->
+                            <div class="card-footer p-4 pt-0 border-top-0 bg-transparent d-flex justify-content-center align-items-center gap-2">
+                                <div class="text-center">
+                                    <a class="btn btn-outline-dark mt-auto" href="{% url 'product_detail' product.id %}">View options</a>
+                                </div>
+
+                                <div>
+
+                                    <button type="button" value="{{ product.id }}" class="btn text-white fw-bold add-to-cart-btn">
+                                        + <i class="fa-solid fa-cart-shopping"></i>
+                                    </button>
+                                    
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+            </div>
+        </section>
+
+<script>
+    $(document).on('click', '.add-to-cart-btn', function(e){
+        e.preventDefault();
+        
+        // 'this' refers to the specific button that was clicked
+        var productid = $(this).val(); 
+        
+        $.ajax({
+            type: 'POST',
+            url: "{% url 'cart_add' %}",
+            data: {
+                product_id: productid,
+                // Note: If you have a qty selector, ensure it's found relative to this button
+                product_qty: $('#qty-cart option:selected').text() || 1, 
+                csrfmiddlewaretoken: '{{ csrf_token }}',
+                action: 'post',
+            },
+            success: function(json){
+                document.getElementById('cart_quantity').textContent = json.qty;
+            },
+            error: function(xhr, errmsg, err){
+                console.log(xhr.status + ": " + xhr.responseText);
+            }
+        });
+    });
+</script>
+
+{% endblock %}
